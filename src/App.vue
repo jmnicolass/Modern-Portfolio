@@ -518,7 +518,7 @@ const projects = ref([
     category: 'Desktop app for macOS and Windows',
     description: 'A small bar at the top of the screen that lives in the MacBook notch, or draws its own on any other display. Hover it and it opens into a board with music, clipboard history, a file shelf, reminders, notifications, widgets and live status for coding agents like Claude Code. Pairs your own Mac and PC to share the clipboard, and keeps everything on the device.',
     technologies: ['Tauri 2', 'Rust', 'Svelte 5', 'TypeScript', 'Vite', 'macOS', 'Windows'],
-    link: '#',
+    link: 'https://notchboard-one.vercel.app/',
     images: [
       '/project-notchboard/1.png',
       '/project-notchboard/2.png',
