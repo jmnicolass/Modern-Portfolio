@@ -1,5 +1,6 @@
 <template>
-  <div class="min-h-screen overflow-x-clip bg-background text-foreground">
+  <div class="min-h-screen overflow-x-clip text-foreground">
+    <div class="aurora" aria-hidden="true"></div>
     <!-- Resume modal -->
     <BaseModal
       :open="showResumeModal"
@@ -10,10 +11,7 @@
       @close="showResumeModal = false"
     >
       <template #header-actions>
-        <a :href="resumePdfUrl" download="Jan_Marco_Nicolas_Resume.pdf"
-          class="inline-flex h-9 items-center rounded-full bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-80">
-          Download PDF
-        </a>
+        <DownloadButton :href="resumePdfUrl" filename="Jan_Marco_Nicolas_Resume.pdf" />
       </template>
       <iframe :src="resumePdfUrl" class="h-full w-full" frameborder="0" type="application/pdf" title="Résumé"></iframe>
     </BaseModal>
@@ -27,12 +25,12 @@
       @close="showProjectModal = false"
     >
       <div class="space-y-7">
-        <p class="max-w-prose text-[17px] leading-relaxed text-muted-foreground">{{ selectedProject?.description }}</p>
+        <p class="max-w-prose text-[17px] leading-relaxed text-secondary">{{ selectedProject?.description }}</p>
 
         <div v-if="selectedProject?.images" class="space-y-3">
           <div class="flex items-baseline justify-between">
-            <h4 class="text-sm font-semibold">Screens</h4>
-            <span class="text-sm tabular-nums text-muted-foreground">{{ selectedProject.images.length }} {{ selectedProject.images.length === 1 ? 'image' : 'images' }}</span>
+            <h4 class="text-sm font-medium">Screens</h4>
+            <span class="font-mono text-xs text-muted-foreground">{{ selectedProject.images.length }} {{ selectedProject.images.length === 1 ? 'image' : 'images' }}</span>
           </div>
           <div class="group/gallery relative">
             <div ref="galleryContainer" class="no-scrollbar flex snap-x gap-3 overflow-x-auto pb-1">
@@ -63,7 +61,7 @@
         </div>
 
         <div>
-          <h4 class="mb-3 text-sm font-semibold">Built with</h4>
+          <h4 class="mb-3 text-sm font-medium">Built with</h4>
           <div class="flex flex-wrap gap-2">
             <TechTag v-for="tech in selectedProject?.technologies" :key="tech">{{ tech }}</TechTag>
           </div>
@@ -72,11 +70,11 @@
         <div class="flex flex-col gap-3 sm:flex-row">
           <a v-if="selectedProject?.link && selectedProject.link !== '#'" :href="selectedProject.link" target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-foreground px-6 text-[15px] font-medium text-background transition-opacity hover:opacity-80">
+            class="btn-primary flex-1">
             Visit live site
           </a>
           <button @click="showProjectModal = false"
-            class="inline-flex h-11 items-center justify-center rounded-full border border-line px-6 text-[15px] font-medium transition-colors hover:border-foreground">
+            class="btn-secondary">
             Close
           </button>
         </div>
@@ -95,7 +93,7 @@
         class="h-auto w-full rounded-xl border border-line bg-background" />
       <a v-if="selectedCertificate?.verifyLink" :href="selectedCertificate?.verifyLink" target="_blank"
         rel="noopener noreferrer"
-        class="mt-5 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-[15px] font-medium text-background transition-opacity hover:opacity-80">
+        class="btn-primary mt-5">
         Verify credential
       </a>
     </BaseModal>
@@ -117,116 +115,148 @@
       </div>
     </Transition>
 
-    <!-- Top bar -->
-    <header
-      class="sticky top-0 z-30 border-b transition-colors"
-      :class="scrolled ? 'border-line bg-background/80 backdrop-blur-lg' : 'border-transparent'"
-    >
-      <div class="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-8">
-        <nav class="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex" aria-label="Sections">
-          <a v-for="link in navLinks" :key="link.href" :href="link.href" class="transition-colors hover:text-foreground">{{ link.label }}</a>
-        </nav>
-        <span class="md:hidden"></span>
-        <a href="#top"
-          class="grid h-11 w-11 place-items-center rounded-[14px] border border-line bg-background text-sm font-bold shadow-[0_4px_14px_rgb(0_0_0/0.08)] transition-transform hover:scale-105"
-          :aria-label="`${profile.name}, back to top`">
-          JM
+    <!-- Top bar: floating, turns to glass once the page scrolls -->
+    <header class="sticky top-3 z-30 px-3 sm:top-4 sm:px-5">
+      <div
+        class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-2xl pl-3 pr-2 transition-[background-color,box-shadow] sm:pl-4"
+        :class="scrolled ? 'glass-strong' : 'border border-transparent'"
+      >
+        <a href="#top" class="flex min-w-0 items-center gap-2.5 text-[15px] font-medium" :aria-label="`${profile.name}, back to top`">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-xs font-semibold text-on-primary" aria-hidden="true">JM</span>
+          <span class="truncate">{{ profile.name }}</span>
         </a>
-        <div class="flex items-center justify-end gap-2">
-          <button type="button" @click="openResumeModal"
-            class="hidden h-9 items-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">
-            Résumé
-          </button>
+        <nav class="hidden items-center gap-1 rounded-xl border border-line bg-card/70 p-1 md:flex" aria-label="Sections">
+          <a v-for="link in navLinks" :key="link.href" :href="link.href"
+            class="rounded-lg px-3 py-1.5 text-sm text-secondary transition-colors hover:bg-surface hover:text-foreground">{{ link.label }}</a>
+        </nav>
+        <div class="flex shrink-0 items-center gap-1.5">
           <button type="button" @click="darkMode = !darkMode"
-            class="grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+            class="grid h-9 w-9 place-items-center rounded-lg text-secondary transition-colors hover:bg-surface hover:text-foreground"
             :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
-            <svg v-if="darkMode" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <svg v-if="darkMode" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0-1.414-1.414M7.05 7.05 5.636 5.636M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
             </svg>
-            <svg v-else class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <svg v-else class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           </button>
+          <button type="button" class="btn-primary h-9 px-4 text-sm" @click="openResumeModal">Résumé</button>
         </div>
       </div>
     </header>
 
-    <main id="top" class="mx-auto max-w-6xl px-5 sm:px-8">
-      <!-- Hero -->
-      <section class="relative isolate flex min-h-[calc(100svh-4rem)] flex-col items-center pb-36 pt-6 text-center sm:pb-48 sm:pt-10" aria-labelledby="hero-title">
-        <p class="enter text-xl font-semibold text-foreground/80 sm:text-2xl">Hey, I'm Marco</p>
-        <h1 id="hero-title" class="enter mt-1 text-5xl font-bold leading-[1.05] sm:text-7xl" style="--d: 80ms">Full-Stack Developer</h1>
-
-        <img
-          :src="profileImageUrl"
-          :alt="`Portrait of ${profile.name}`"
-          class="enter mt-8 h-40 w-40 rounded-full bg-surface object-cover object-top grayscale shadow-[0_24px_60px_rgb(0_0_0/0.18)] sm:h-60 sm:w-60"
-          style="--d: 160ms"
-          draggable="false"
-        />
-
-        <p class="enter mt-8 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:mt-10 sm:text-lg" style="--d: 240ms">
-          {{ profile.bio }}
-        </p>
-
-        <div class="enter mt-8 flex flex-wrap items-center justify-center gap-3" style="--d: 320ms">
-          <a href="#contact"
-            class="btn-shine inline-flex h-12 items-center rounded-full bg-foreground px-6 text-[15px] font-semibold text-background transition-transform hover:-translate-y-0.5">
-            Start a project
-          </a>
-          <a href="#work"
-            class="inline-flex h-12 items-center rounded-full border border-line bg-background px-6 text-[15px] font-semibold transition-all hover:-translate-y-0.5 hover:border-foreground/40">
-            See my work
-          </a>
-        </div>
-
-        <p class="enter mt-6 inline-flex max-w-xs items-start gap-2 text-sm text-muted-foreground sm:max-w-none sm:items-center" style="--d: 400ms">
-          <span class="relative mt-1.5 flex h-2 w-2 shrink-0 sm:mt-0" aria-hidden="true">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-foreground opacity-40"></span>
-            <span class="relative inline-flex h-2 w-2 rounded-full bg-foreground"></span>
-          </span>
-          Taking one new project now. Based in {{ profile.location }}.
-        </p>
-
+    <main id="top" class="mx-auto max-w-6xl px-4 sm:px-6">
+      <!-- Hero: text on the page, portrait in a frame with two floating glass chips -->
+      <section class="relative isolate grid items-center gap-14 pb-12 pt-10 sm:pt-16 lg:min-h-[calc(100svh-6rem)] lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:pb-16 lg:pt-6"
+        aria-labelledby="hero-title">
         <div class="watermark pointer-events-none absolute bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 select-none overflow-hidden text-center" aria-hidden="true">
-          <span class="block translate-y-[16%]">Marco</span>
+          <span data-watermark class="block translate-y-[18%]">Marco</span>
         </div>
+        <div>
+          <p data-hero="fade" class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-sm text-secondary">
+            <span class="relative flex h-2 w-2" aria-hidden="true">
+              <span data-ping class="absolute inset-0 rounded-full bg-positive"></span>
+              <span class="relative h-2 w-2 rounded-full bg-positive"></span>
+            </span>
+            Open to full-time roles
+          </p>
+          <h1 id="hero-title" class="mt-6 text-[42px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px] xl:text-[60px]" :aria-label="heroWords.map((w) => w.text).join(' ')">
+            <span v-for="(word, i) in heroWords" :key="i" class="mr-[0.22em] inline-block overflow-hidden pb-[0.1em] align-top last:mr-0" aria-hidden="true">
+              <span data-word class="inline-block" :class="word.accent ? 'text-accent' : ''">{{ word.text }}</span>
+            </span>
+          </h1>
+          <p data-hero="fade" class="mt-5 max-w-[36rem] text-pretty text-lg leading-[1.6] text-secondary">
+            I'm {{ profile.preferredName }}, a {{ profile.title.toLowerCase() }} shipping production software since 2024. I work from the database to the interface with Vue, React and Laravel, and I build AI-assisted workflows that help teams plan, test and review every change.
+          </p>
+          <div data-hero="fade" class="mt-8 flex flex-wrap gap-3">
+            <button type="button" class="btn-primary" @click="openResumeModal">View résumé</button>
+            <a href="#work" class="btn-secondary">See my work</a>
+          </div>
+          <p data-hero="fade" class="mt-8 flex items-center gap-2 text-sm text-muted-foreground">
+            <BaseIcon name="mapPin" class="h-4 w-4 shrink-0" />
+            {{ profile.location }}
+          </p>
+        </div>
+
+        <figure data-hero="portrait" class="relative mx-auto w-full max-w-[25rem] lg:max-w-none">
+          <div class="card rounded-[28px] p-2">
+            <div class="overflow-hidden rounded-[21px]">
+              <img
+                data-parallax
+                :src="profileImageUrl"
+                :alt="`Portrait of ${profile.name}`"
+                class="aspect-[4/5] w-full scale-[1.1] object-cover object-top will-change-transform"
+                draggable="false"
+                fetchpriority="high"
+              />
+            </div>
+          </div>
+
+          <!-- Now / Latest sit under the photo so nothing covers the face -->
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div data-chip class="card flex items-center gap-3 rounded-2xl p-2 pr-4">
+              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface text-secondary" aria-hidden="true">
+                <BaseIcon name="briefcase" class="h-[18px] w-[18px]" />
+              </span>
+              <span class="min-w-0">
+                <span class="block font-mono text-[11px] text-muted-foreground">Now</span>
+                <span class="block truncate text-sm font-medium">{{ workLog[0].title }}</span>
+              </span>
+            </div>
+            <!-- GSAP animates the wrapper so it never fights the card's CSS hover transition -->
+            <div data-chip>
+            <button type="button"
+              class="card card-interactive group flex w-full items-center gap-3 rounded-2xl p-2 pr-4 text-left"
+              @click="openProjectModal(latestProject)">
+              <span class="h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
+                <img :src="latestProject.images[0]" alt="" class="h-full w-full object-cover object-top" decoding="async" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-mono text-[11px] text-muted-foreground">Latest project</span>
+                <span class="block truncate text-sm font-medium">{{ latestProject.title }}</span>
+              </span>
+              <BaseIcon name="arrowUpRight" class="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+            </button>
+            </div>
+          </div>
+        </figure>
       </section>
 
-      <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <div v-for="(item, i) in trustStrip" :key="item.label" v-reveal="i * 80" v-spotlight
-          class="card flex flex-col p-5 sm:p-6">
-          <span class="grid h-10 w-10 place-items-center rounded-xl bg-foreground text-background shadow-md">
-            <BaseIcon :name="item.icon" class="h-5 w-5" />
-          </span>
-          <dd class="mt-6 text-2xl font-bold sm:text-4xl">{{ item.value }}</dd>
-          <dt class="mt-1 text-sm leading-snug text-muted-foreground">{{ item.label }}</dt>
+      <ToolMarquee :groups="skills" class="-mx-4 sm:-mx-6" />
+
+      <dl v-reveal class="card mt-8 grid grid-cols-2 lg:grid-cols-4">
+        <div v-for="(item, i) in trustStrip" :key="item.label"
+          class="flex flex-col-reverse justify-end p-5 sm:p-7"
+          :class="[i % 2 === 1 ? 'border-l border-line' : '', i > 1 ? 'border-t border-line lg:border-t-0' : '', i === 2 ? 'lg:border-l' : '']">
+          <dt class="mt-2 text-sm leading-snug text-secondary">{{ item.label }}</dt>
+          <dd class="text-[30px] font-semibold leading-none tracking-[-0.02em] tabular-nums sm:text-[40px]">
+            <span v-if="/^\d+/.test(item.value)" :data-count="parseInt(item.value)" :data-suffix="item.value.replace(/^\d+/, '')">{{ item.value }}</span>
+            <template v-else>{{ item.value }}</template>
+          </dd>
         </div>
       </dl>
 
-      <BaseSection id="work" title="Selected work" description="Client and product builds, from a live booking platform to an online store.">
-        <div class="grid gap-6 md:grid-cols-2">
+
+      <BaseSection id="work" index="01" label="Work" title="Selected work" description="Projects I built end to end, from a live booking platform to native desktop apps">
+        <div class="grid gap-4 md:grid-cols-2">
           <ProjectCard
             v-for="(project, i) in projects"
             :key="project.id"
-            v-reveal="i * 90"
+            v-reveal="(i % 2) * 50"
             :project="project"
+            :featured="i === 0"
+            :class="i === 0 ? 'md:col-span-2' : ''"
             @inspect="openProjectModal"
           />
         </div>
       </BaseSection>
 
-      <BaseSection id="experience" title="Experience and education" description="Shipping production web software full time since 2024.">
-        <div class="grid gap-5 md:grid-cols-2">
-          <div v-for="(group, i) in timelineGroups" :key="group.title" v-reveal="i * 90" v-spotlight class="card p-6 sm:p-7">
-            <div class="mb-7 flex items-center gap-3">
-              <span class="grid h-10 w-10 place-items-center rounded-xl bg-foreground text-background shadow-md">
-                <BaseIcon :name="group.icon" class="h-5 w-5" />
-              </span>
-              <div>
-                <h3 class="font-bold">{{ group.title }}</h3>
-                <p class="text-sm text-muted-foreground">{{ group.caption }}</p>
-              </div>
+      <BaseSection id="experience" index="02" aside title="Experience and education" description="Shipping production web software full time since 2024">
+        <div class="space-y-4">
+          <div v-for="(group, i) in timelineGroups" :key="group.title" v-reveal="i * 50" class="card p-6 sm:p-8">
+            <div class="mb-6 flex items-baseline justify-between gap-4 border-b border-line pb-4">
+              <h3 class="text-base font-medium">{{ group.title }}</h3>
+              <p class="text-sm text-muted-foreground">{{ group.caption }}</p>
             </div>
             <TimelineItem
               v-for="(entry, j) in group.items"
@@ -234,41 +264,35 @@
               :title="entry.title"
               :subtitle="entry.subtitle"
               :meta="entry.meta"
-              :current="group.title === 'Work' && j === 0"
+              :highlights="entry.highlights"
+              :current="group.wide && j === 0"
             />
           </div>
         </div>
       </BaseSection>
 
-      <BaseSection id="credentials" title="Credentials" description="Select an item with a certificate to view it.">
-        <div class="grid gap-5 md:grid-cols-2">
-          <div v-for="(group, i) in credentialGroups" :key="group.title" v-reveal="i * 90" v-spotlight class="card p-4 sm:p-5">
-            <div class="mb-3 flex items-center gap-3 px-2 pt-1">
-              <span class="grid h-10 w-10 place-items-center rounded-xl bg-foreground text-background shadow-md">
-                <BaseIcon :name="group.icon" class="h-5 w-5" />
-              </span>
-              <div>
-                <h3 class="font-bold">{{ group.title }}</h3>
-                <p class="text-sm text-muted-foreground">{{ group.items.length }} {{ group.unit }}</p>
-              </div>
+      <BaseSection id="credentials" index="03" aside title="Credentials" description="Select an item with a certificate to view it">
+        <div class="grid items-start gap-4 xl:grid-cols-2">
+          <div v-for="(group, i) in credentialGroups" :key="group.title" v-reveal="i * 50" class="card p-2">
+            <div class="flex items-baseline justify-between gap-4 px-4 pb-3 pt-4">
+              <h3 class="text-base font-medium">{{ group.title }}</h3>
+              <p class="font-mono text-xs text-muted-foreground">{{ group.items.length }} {{ group.unit }}</p>
             </div>
-            <ul class="space-y-1">
+            <ul>
               <li v-for="item in group.items" :key="item.id">
                 <component
                   :is="item.image ? 'button' : 'div'"
                   :type="item.image ? 'button' : undefined"
-                  class="group/row flex w-full items-center justify-between gap-4 rounded-2xl px-3 py-3 text-left transition-colors"
+                  class="group/row flex w-full items-center justify-between gap-4 rounded-xl px-4 py-3 text-left transition-colors"
                   :class="item.image ? 'hover:bg-surface' : ''"
                   @click="item.image ? openCertificateModal(item) : null"
                 >
                   <span class="min-w-0">
-                    <span class="block font-semibold">{{ item.title }}</span>
-                    <span class="block truncate text-sm text-muted-foreground">{{ item.organization }} · {{ item.year }}</span>
+                    <span class="block text-[15px] font-medium">{{ item.title }}</span>
+                    <span class="block truncate text-sm text-secondary">{{ item.organization }} · {{ item.year }}</span>
                   </span>
-                  <span v-if="item.image"
-                    class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-background transition-all group-hover/row:border-foreground group-hover/row:bg-foreground group-hover/row:text-background">
-                    <BaseIcon name="chevronRight" class="h-3.5 w-3.5" />
-                  </span>
+                  <BaseIcon v-if="item.image" name="chevronRight"
+                    class="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover/row:text-foreground" />
                 </component>
               </li>
             </ul>
@@ -276,29 +300,55 @@
         </div>
       </BaseSection>
 
-      <BaseSection title="Tools" description="What I build with day to day. Hover a tool to see it in color.">
+      <BaseSection index="04" aside title="Tools" description="What I build with day to day">
         <ToolStack :groups="skills" />
       </BaseSection>
 
-      <!-- Contact -->
-      <section id="contact" v-reveal v-spotlight class="card contact-dots my-12 flex flex-col items-center overflow-hidden px-6 py-16 text-center sm:my-20 sm:px-12 sm:py-20"
+      <!-- Contact: pitch on the left, ways to reach me on the right -->
+      <section id="contact" v-reveal class="card my-16 grid gap-10 p-6 sm:my-24 sm:p-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-14"
         aria-labelledby="contact-title">
-        <h2 id="contact-title" class="max-w-2xl text-balance text-4xl font-bold sm:text-6xl">Have a project in mind? Let's talk.</h2>
-        <p class="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
-          Tell me what you need, who it's for and when you'd like to launch. I'll reply within 24 hours with next steps, and an honest answer if I'm not the right fit.
-        </p>
-        <a :href="emailLink.url"
-          class="btn-shine mt-9 inline-flex h-12 items-center rounded-full bg-foreground px-6 text-[15px] font-semibold text-background transition-transform hover:-translate-y-0.5">
-          Email me about your project
-        </a>
-        <a :href="emailLink.url" class="mt-2 py-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
-          {{ emailAddress }}
-        </a>
-        <SocialLinks class="mt-8 justify-center" :links="socialLinks" />
+        <div>
+          <p class="font-mono text-xs text-muted-foreground">05 / Contact</p>
+          <h2 id="contact-title" class="mt-3 text-balance text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px]">Hiring a developer? Let's talk</h2>
+          <p class="mt-4 max-w-xl text-pretty text-lg leading-relaxed text-secondary">
+            I'm looking for a full-time role where I can build and ship web software with a strong team. Send me a note about the role and I'll reply within 24 hours.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a :href="emailLink.url" class="btn-primary">Email me about a role</a>
+            <button type="button" class="btn-secondary" @click="openResumeModal">View résumé</button>
+          </div>
+        </div>
+        <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          <li>
+            <a :href="emailLink.url" class="group/link flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-card">
+              <span class="min-w-0">
+                <span class="block text-sm text-muted-foreground">Email</span>
+                <span class="block truncate font-mono text-sm">{{ emailAddress }}</span>
+              </span>
+              <BaseIcon name="arrowUpRight" class="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover/link:text-foreground" />
+            </a>
+          </li>
+          <li v-for="link in socialLinks" :key="link.id">
+            <a :href="link.url" target="_blank" rel="noopener noreferrer" class="group/link flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-card">
+              <span class="min-w-0">
+                <span class="block text-sm text-muted-foreground">{{ link.label }}</span>
+                <span class="block truncate text-sm">{{ link.url.replace(/^https?:\/\/(www\.)?/, '') }}</span>
+              </span>
+              <BaseIcon name="arrowUpRight" class="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover/link:text-foreground" />
+            </a>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-5 py-4">
+            <span class="min-w-0">
+              <span class="block text-sm text-muted-foreground">Location</span>
+              <span class="block truncate text-sm">{{ profile.location }}</span>
+            </span>
+            <BaseIcon name="mapPin" class="h-4 w-4 shrink-0 text-muted-foreground" />
+          </li>
+        </ul>
       </section>
     </main>
 
-    <footer class="mx-auto flex max-w-6xl flex-col items-center gap-2 border-t border-line px-5 pb-24 pt-8 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-8 sm:pb-8">
+    <footer class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 pb-24 pt-2 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6 sm:pb-8">
       <p>© 2026 {{ profile.name }}</p>
       <div class="flex items-center gap-6">
         <button type="button" class="py-2 transition-colors hover:text-foreground" @click="openResumeModal">Résumé (PDF)</button>
@@ -324,7 +374,6 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import SocialLinks from './components/SocialLinks.vue';
 import BaseSection from './components/BaseSection.vue';
 import BaseModal from './components/BaseModal.vue';
 import TechTag from './components/TechTag.vue';
@@ -333,6 +382,10 @@ import TimelineItem from './components/TimelineItem.vue';
 import ChatWidget from './components/ChatWidget.vue';
 import BaseIcon from './components/BaseIcon.vue';
 import ToolStack from './components/ToolStack.vue';
+import ToolMarquee from './components/ToolMarquee.vue';
+import DownloadButton from './components/DownloadButton.vue';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import profileImageUrl from './assets/profile/Profile-sharp.png';
 
 // Light-first: stored choice wins; else honor an OS dark preference.
@@ -377,7 +430,7 @@ const profile = ref({
   preferredName: 'Marco',
   location: 'Biñan City, Laguna, Philippines',
   title: 'Full-Stack Developer',
-  bio: 'I design, build and launch web apps for small businesses and startups in the Philippines and overseas: booking systems, online stores and dashboards, from the database to the last pixel. One developer, no hand-offs, clear updates every week.'
+  bio: 'Full-stack developer with a BS in Information Technology, cum laude, and production experience at Qstrike Innovations since 2024. I build with Vue, React, Laravel and TypeScript, and I design the AI-assisted workflows my team uses to plan, test and review every change.'
 });
 
 const openResumeModal = () => {
@@ -419,21 +472,45 @@ const socialLinks = ref([
 ]);
 
 const education = ref([
-  { id: 1, degree: 'Bachelor of Science in Information Technology', school: 'Polytechnic University of the Philippines - Biñan Campus', year: '2024' },
-  { id: 2, degree: 'Technical Vocational Livelihood - Programming', school: 'AMA University - Biñan Campus', year: '2019' }
+  { id: 1, degree: 'Bachelor of Science in Information Technology', school: 'Polytechnic University of the Philippines, Biñan Campus', year: '2024' },
+  { id: 2, degree: 'Technical Vocational Livelihood, Programming', school: 'AMA University, Biñan Campus', year: '2019' }
 ]);
 
 const experience = ref([
-  { id: 1, position: 'Associate Software Engineer', company: 'Qstrike Innovations Phils., OPC', duration: 'July 2024 - Present' },
-  { id: 2, position: 'Software Engineer Intern', company: 'Qstrike Innovations Phils., OPC', duration: 'March 2024 - June 2024' }
+  {
+    id: 1,
+    position: 'Associate Software Engineer',
+    company: 'Qstrike Innovations Phils., OPC',
+    duration: 'Jul 2024 – Present',
+    highlights: [
+      {
+        title: 'AI Style Assistant',
+        text: 'Built the assistant on the company website that helps customers explore and choose styles'
+      },
+      {
+        title: 'Development workflow',
+        text: 'Built the AI-assisted front-end development workflow the team uses with Claude Code: plan-first commands for bugs and features, manual test plans, done checks, branch reviews, tech specs and guardrail hooks, so every change is planned, verified and reviewed before it reaches a pull request'
+      },
+      {
+        title: 'Release automation',
+        text: 'Automated the company\'s npm package releases with two Claude Code skills: one publishes alpha pre-releases from staging and opens the release PR, the other publishes the official version from main and opens the sync PR back to staging'
+      },
+      {
+        title: 'Bug fixing',
+        text: 'Demonstrated strong problem-solving skills by identifying and resolving software defects and performing bug fixes, ensuring application stability'
+      }
+    ]
+  },
+  { id: 2, position: 'Software Engineer Intern', company: 'Qstrike Innovations Phils., OPC', duration: 'Mar 2024 – Jun 2024' }
 ]);
 
 const achievements = ref([
+  { id: 10, title: 'AI Exploration Initiative Awardee', organization: 'Qstrike Innovations Phils., OPC', year: 'November 2026', image: '/certificates/AI-Exploration-Initiative-November-2026.webp' },
   { id: 1, title: 'Titanium Skills Award Q1', organization: 'Qstrike Innovations Phils., OPC', year: 'April 2026', image: '/certificates/Titanium-Skils-Award-Q1-2026.jpg' },
   { id: 2, title: 'Titanium Skills Award Q4', organization: 'Qstrike Innovations Phils., OPC', year: 'December 2025', image: '/certificates/Titanium-Skils-Award-Q4.jpg' },
   { id: 3, title: 'Titanium Skills Award Q1', organization: 'Qstrike Innovations Phils., OPC', year: 'April 2025', image: '/certificates/Titanium-Skils-Award-Q1.jpg' },
-  { id: 4, title: 'Best in Capstone', organization: 'Polytechnic University of the Philippines - Biñan Campus', year: '2024', image: null },
-  { id: 5, title: 'Cum Laude', organization: 'Polytechnic University of the Philippines - Biñan Campus', year: '2024', image: null },
+  { id: 4, title: 'Best in Capstone', organization: 'Polytechnic University of the Philippines, Biñan Campus', year: '2024', image: null },
+  { id: 5, title: 'Cum Laude', organization: 'Polytechnic University of the Philippines, Biñan Campus', year: '2024', image: null },
   { id: 6, title: 'Claude 101', organization: 'Anthropic', year: '2026', image: '/certificates/claude-101-certificate.png', verifyLink: 'https://verify.skilljar.com/c/m24jgs9hi7vu' },
   { id: 7, title: 'Claude Code 101', organization: 'Anthropic', year: '2026', image: '/certificates/claude-code-101-certificate.png', verifyLink: 'https://verify.skilljar.com/c/duyoposq4uxo' },
   { id: 8, title: 'Claude Code in Action', organization: 'Anthropic', year: '2026', image: '/certificates/claude-code-in-action-certificate.png', verifyLink: 'https://verify.skilljar.com/c/bwhcpee79543' },
@@ -445,11 +522,13 @@ const certifications = computed(() => achievements.value.filter((a) => !!a.verif
 const emailLink = computed(() => ({ url: 'mailto:jmncls08@gmail.com' }));
 const emailAddress = computed(() => emailLink.value.url.replace(/^mailto:/, ''));
 
+// Languages, frameworks and tools used across the projects below
 const skills = ref([
-  { category: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Vue.js', 'React'] },
+  { category: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Vue.js', 'React', 'Svelte', 'Tailwind CSS', 'UIKit'] },
   { category: 'Backend', items: ['PHP', 'Laravel', 'Node.js'] },
-  { category: 'Database', items: ['MySQL'] },
-  { category: 'Tools', items: ['Tailwind CSS', 'UIKit', 'Git'] },
+  { category: 'Database', items: ['MySQL', 'SQLite'] },
+  { category: 'Desktop', items: ['Swift', 'SwiftUI', 'Rust', 'Tauri'] },
+  { category: 'Tools', items: ['Vite', 'Git'] },
   { category: 'AI', items: ['Claude', 'ChatGPT'] }
 ]);
 
@@ -480,7 +559,7 @@ const projects = ref([
     id: 3,
     title: 'WealthWarp',
     category: 'Personal finance app',
-    description: 'A budgeting and expense tracker with secure user accounts (Laravel Sanctum), a REST API and a polished, animated dashboard. It shows I can build authenticated, data-heavy apps end to end.',
+    description: 'A budgeting and expense tracker with secure user accounts (Laravel Sanctum), a REST API and a polished, animated dashboard. Built end to end, from the API and authentication to the charts.',
     technologies: ['Vue JS', 'Vite', 'Pinia', 'Tailwind CSS', 'Axios', 'Laravel 12 (PHP)', 'Laravel Sanctum', 'MySQL', 'RESTful API'],
     link: 'https://wealthwarp-tracker.vercel.app',
     images: [
@@ -531,6 +610,23 @@ const projects = ref([
   }
 ]);
 
+// Small "work log" under the hero portrait, built from the data below.
+const workLog = computed(() => {
+  const now = experience.value[0];
+  const latest = projects.value[projects.value.length - 1];
+  return [
+    { label: 'Now', title: now.position, detail: `Full time · since ${now.duration.split(' – ')[0]}` },
+    { label: 'Latest', title: latest.title, detail: latest.category }
+  ];
+});
+
+const heroWords = [
+  { text: 'I' }, { text: 'build' }, { text: 'and' }, { text: 'ship' },
+  { text: 'full-stack', accent: true }, { text: 'web' }, { text: 'apps' }
+];
+
+const latestProject = computed(() => projects.value[projects.value.length - 1]);
+
 const trustStrip = computed(() => [
   { icon: 'clock', label: 'Years building production software', value: '2+' },
   { icon: 'cap', label: 'BS Information Technology', value: 'Cum Laude' },
@@ -541,13 +637,12 @@ const trustStrip = computed(() => [
 const timelineGroups = computed(() => [
   {
     title: 'Work',
-    icon: 'briefcase',
+    wide: true,
     caption: 'Qstrike Innovations',
-    items: experience.value.map((e) => ({ id: e.id, title: e.position, subtitle: e.company, meta: e.duration }))
+    items: experience.value.map((e) => ({ id: e.id, title: e.position, subtitle: e.company, meta: e.duration, highlights: e.highlights }))
   },
   {
     title: 'Education',
-    icon: 'cap',
     caption: 'Degrees and training',
     items: education.value.map((e) => ({ id: e.id, title: e.degree, subtitle: e.school, meta: e.year }))
   }
@@ -571,11 +666,69 @@ const scrolled = ref(false);
 const onScroll = () => {
   scrolled.value = window.scrollY > 8;
 };
+// GSAP motion: hero intro, floating chips, portrait parallax, number count-ups.
+// Everything sits inside matchMedia so reduced-motion users get the static page.
+gsap.registerPlugin(ScrollTrigger);
+let motion;
+
+const startMotion = () => {
+  motion = gsap.matchMedia();
+  motion.add('(prefers-reduced-motion: no-preference)', () => {
+    const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    intro
+      .from('header', { y: -20, autoAlpha: 0, duration: 0.6 })
+      .from('[data-word]', { yPercent: 115, duration: 0.9, stagger: 0.055 }, 0.1)
+      .from('[data-hero="fade"]', { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.08 }, 0.35)
+      .from('[data-hero="portrait"]', { clipPath: 'inset(10% 10% 10% 10% round 28px)', scale: 0.96, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }, 0.2)
+      .from('[data-chip]', { y: 16, autoAlpha: 0, duration: 0.7, stagger: 0.1 }, 0.75)
+      .from('[data-watermark]', { yPercent: 60, autoAlpha: 0, duration: 1.4, ease: 'expo.out' }, 0.3);
+
+    // The status pulse only runs while the hero is on screen
+    const ping = gsap.to('[data-ping]', { scale: 2.6, autoAlpha: 0, duration: 1.6, ease: 'power1.out', repeat: -1, repeatDelay: 0.4 });
+    ScrollTrigger.create({
+      trigger: '#hero-title',
+      start: 'top bottom',
+      end: 'bottom top',
+      onToggle: (self) => (self.isActive ? ping.play() : ping.pause())
+    });
+
+    // Big "Marco" drifts slower than the page
+    gsap.to('[data-watermark]', {
+      yPercent: 30,
+      ease: 'none',
+      scrollTrigger: { trigger: '[data-watermark]', start: 'top bottom', end: 'bottom top', scrub: true }
+    });
+
+    gsap.to('[data-parallax]', {
+      yPercent: 7,
+      ease: 'none',
+      scrollTrigger: { trigger: '[data-hero="portrait"]', start: 'top top', end: 'bottom top', scrub: true }
+    });
+
+    gsap.utils.toArray('[data-count]').forEach((el) => {
+      const end = Number(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const counter = { value: 0 };
+      gsap.to(counter, {
+        value: end,
+        duration: 1.4,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+        onUpdate: () => { el.textContent = Math.round(counter.value) + suffix; }
+      });
+    });
+  });
+};
+
 onMounted(() => {
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+  startMotion();
 });
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll));
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll);
+  motion?.revert();
+});
 </script>
 
 <style scoped>

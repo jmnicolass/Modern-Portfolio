@@ -3,22 +3,44 @@
 @tailwind utilities;
 
 @layer base {
-  /* Light: black on white. Greys only for hierarchy. */
+  /* Silver page, white cards, charcoal type. Dark mode flips to charcoal with silver type.
+     No pure black anywhere. */
   :root {
-    --background: 255 255 255;
-    --foreground: 0 0 0;
-    --surface: 245 245 245;
-    --line: 229 229 229;
-    --muted-foreground: 92 92 92;
+    --background: 230 232 235;
+    --card: 255 255 255;
+    --card-a: 1;
+    --surface: 241 242 244;
+    --surface-a: 1;
+    --line: 51 54 59;
+    --line-a: 0.12;
+    --shadow: 51 54 59;
+    --sheen: 255 255 255 / 0.75;
+    --foreground: 51 54 59;
+    --secondary: 85 89 96;
+    --muted-foreground: 100 105 112;
+    --accent: 95 99 106;
+    --primary: 51 54 59;
+    --on-primary: 255 255 255;
+    --positive: 21 128 61;
   }
 
-  /* Dark: soft charcoal with off-white text instead of pure black and white. */
   .dark {
-    --background: 24 24 27;
-    --foreground: 244 244 245;
-    --surface: 39 39 42;
-    --line: 52 52 58;
-    --muted-foreground: 161 161 170;
+    --background: 43 45 49;
+    --card: 54 56 61;
+    --card-a: 1;
+    --surface: 64 67 72;
+    --surface-a: 1;
+    --line: 255 255 255;
+    --line-a: 0.1;
+    --shadow: 20 21 23;
+    --sheen: 255 255 255 / 0.05;
+    --foreground: 245 246 247;
+    --secondary: 201 205 210;
+    --muted-foreground: 160 165 172;
+    --accent: 201 205 210;
+    --primary: 240 241 243;
+    --on-primary: 43 45 49;
+    --positive: 74 222 128;
   }
 
   *,
@@ -36,18 +58,15 @@
 
   body {
     min-height: 100vh;
-    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     font-size: 16px;
     line-height: 1.6;
     font-weight: 400;
     color: rgb(var(--foreground));
-    background-color: rgb(var(--background));
+    background-color: transparent; /* the fixed .aurora wash shows through */
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
   }
 
   ::selection {
@@ -68,7 +87,7 @@
     font-family: inherit;
   }
 
-  /* Accessible focus: visible keyboard ring, no mouse-click outline */
+  /* Visible keyboard ring, no mouse-click outline */
   :focus-visible {
     outline: 2px solid rgb(var(--foreground));
     outline-offset: 2px;
@@ -80,173 +99,35 @@
   }
 }
 
-/* Reveal-on-scroll (v-reveal directive). */
+/* Reveal-on-scroll (v-reveal directive): one short fade and rise. */
 .reveal-init {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(8px);
 }
 
 .reveal-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Page-load entrance for hero pieces; stagger with --d. */
+/* Page-load entrance for the hero; stagger with --d. */
 .enter {
-  animation: enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--d, 0ms);
 }
 
 @keyframes enter {
   from {
     opacity: 0;
-    filter: blur(8px);
-    transform: translateY(18px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    filter: none;
     transform: none;
   }
-}
-
-/* Pointer-following glow (v-spotlight directive). */
-.spotlight {
-  position: relative;
-  isolation: isolate;
-}
-
-.spotlight::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  content: '';
-  border-radius: inherit;
-  background: radial-gradient(
-    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgb(var(--foreground) / 0.08),
-    transparent 45%
-  );
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-
-.spotlight:hover::before {
-  opacity: 1;
-}
-
-/* Lifted card surface shared by every card on the page. */
-.card {
-  position: relative;
-  min-width: 0; /* let long one-line text truncate instead of widening the card */
-  border: 1px solid rgb(var(--line));
-  border-radius: 1.5rem;
-  background: linear-gradient(180deg, rgb(var(--surface) / 0.75), rgb(var(--background)) 55%);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.04),
-    0 10px 30px -14px rgb(0 0 0 / 0.12);
-  transition:
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
-}
-
-.card:hover {
-  transform: translateY(-4px);
-  border-color: rgb(var(--foreground) / 0.18);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.04),
-    0 28px 50px -20px rgb(0 0 0 / 0.25);
-}
-
-.dark .card {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    0 10px 30px -14px rgb(0 0 0 / 0.5);
-}
-
-.dark .card:hover {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 28px 50px -20px rgb(0 0 0 / 0.7);
-}
-
-/* Border that lights up under the pointer (pairs with v-spotlight). */
-.card.spotlight::after {
-  position: absolute;
-  inset: -1px;
-  content: '';
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgb(var(--foreground) / 0.55),
-    transparent 45%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-
-.card.spotlight:hover::after {
-  opacity: 1;
-}
-
-/* Dotted texture inside the contact card. */
-.contact-dots {
-  background:
-    radial-gradient(rgb(var(--foreground) / 0.12) 1px, transparent 1px) 0 0 / 18px 18px,
-    linear-gradient(180deg, rgb(var(--surface)), rgb(var(--background)));
-}
-
-.contact-dots:hover {
-  transform: none;
-}
-
-/* Timeline rail between entries; hidden after the last one. */
-.tl-item:last-child .tl-rail {
-  display: none;
-}
-
-/* Light sweep across primary buttons on hover. */
-.btn-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-shine::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background: linear-gradient(110deg, transparent 30%, rgb(var(--background) / 0.35) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.7s ease;
-  pointer-events: none;
-}
-
-.btn-shine:hover::after {
-  transform: translateX(120%);
-}
-
-/* Giant faded name behind the hero. */
-.watermark {
-  font-size: clamp(7rem, 26vw, 19rem);
-  font-weight: 900;
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-  background: linear-gradient(rgb(var(--muted-foreground) / 0.16), transparent 85%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -268,4 +149,74 @@
 #app {
   width: 100%;
   min-height: 100vh;
+}
+
+/* Page background with a soft silver sheen at the top */
+.aurora {
+  position: fixed;
+  transform: translateZ(0); /* own layer: no repaint while scrolling */
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70rem 36rem at 50% -8%, rgb(var(--sheen)), transparent 70%),
+    rgb(var(--background));
+}
+
+/* Big name behind the hero, fading downward */
+.watermark {
+  font-size: clamp(7rem, 26vw, 19rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: rgb(var(--muted-foreground) / 0.24);
+  /* Solid text, faded out toward the bottom with a mask */
+  -webkit-mask-image: linear-gradient(#000 20%, transparent 95%);
+  mask-image: linear-gradient(#000 20%, transparent 95%);
+}
+
+[data-watermark] {
+  will-change: transform;
+}
+
+@layer components {
+  /* Solid white card on the silver page: hairline plus a soft charcoal shadow */
+  .card {
+    position: relative;
+    min-width: 0;
+    border-radius: 20px;
+    border: 1px solid rgb(var(--line) / var(--line-a));
+    background: rgb(var(--card));
+    box-shadow:
+      0 1px 2px rgb(var(--shadow) / 0.06),
+      0 10px 28px -14px rgb(var(--shadow) / 0.18);
+  }
+
+  .card-interactive {
+    transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 2px rgb(var(--shadow) / 0.08),
+      0 18px 40px -16px rgb(var(--shadow) / 0.28);
+  }
+
+  /* Things that float over content: header, modals, chat */
+  .glass-strong {
+    border: 1px solid rgb(var(--line) / var(--line-a));
+    background: rgb(var(--card) / 0.94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 48px -20px rgb(var(--shadow) / 0.3);
+  }
+
+  .btn-primary {
+    @apply inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-[15px] font-medium text-on-primary transition-[opacity,transform] hover:opacity-90 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex h-11 items-center justify-center rounded-xl border border-line bg-card px-5 text-[15px] font-medium text-foreground transition-[background-color,transform] hover:bg-surface active:scale-[0.98];
+  }
 }

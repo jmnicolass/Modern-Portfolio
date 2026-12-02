@@ -8,20 +8,33 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        sans: ['Geist', 'ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
         background: 'rgb(var(--background) / <alpha-value>)',
         foreground: 'rgb(var(--foreground) / <alpha-value>)',
-        surface: 'rgb(var(--surface) / <alpha-value>)',
-        line: 'rgb(var(--line) / <alpha-value>)',
+        surface: 'rgb(var(--surface) / calc(<alpha-value> * var(--surface-a)))',
+        card: 'rgb(var(--card) / calc(<alpha-value> * var(--card-a)))',
+        secondary: 'rgb(var(--secondary) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)',
+        primary: 'rgb(var(--primary) / <alpha-value>)',
+        'on-primary': 'rgb(var(--on-primary) / <alpha-value>)',
+        positive: 'rgb(var(--positive) / <alpha-value>)',
+        line: 'rgb(var(--line) / calc(<alpha-value> * var(--line-a)))',
         'muted-foreground': 'rgb(var(--muted-foreground) / <alpha-value>)',
       },
       borderColor: {
-        DEFAULT: 'rgb(var(--line) / <alpha-value>)',
+        DEFAULT: 'rgb(var(--line) / calc(<alpha-value> * var(--line-a)))',
       },
       borderRadius: {
-        card: '14px',
+        card: '20px',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+      transitionDuration: {
+        DEFAULT: '160ms',
       },
     },
   },

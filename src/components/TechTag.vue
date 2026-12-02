@@ -1,5 +1,5 @@
 <template>
-  <span class="inline-flex items-center rounded-lg bg-surface px-2.5 py-1 text-sm font-medium text-foreground/90">
+  <span class="inline-flex items-center rounded-md bg-surface px-2 py-1 text-sm text-secondary">
     <slot />
   </span>
 </template>

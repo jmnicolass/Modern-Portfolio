@@ -8,7 +8,7 @@
     <Transition name="chat">
       <section
         v-if="open"
-        class="fixed inset-x-0 bottom-0 z-50 flex h-[85svh] flex-col overflow-hidden rounded-t-3xl border border-line bg-background shadow-[0_-12px_40px_rgb(0_0_0/0.25)] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:h-[34rem] sm:max-h-[calc(100svh-8rem)] sm:w-[23rem] sm:rounded-3xl sm:shadow-[0_24px_64px_rgb(0_0_0/0.25)]"
+        class="fixed inset-x-0 bottom-0 z-50 flex h-[85svh] flex-col overflow-hidden rounded-t-3xl glass-strong sm:inset-x-auto sm:bottom-24 sm:right-6 sm:h-[34rem] sm:max-h-[calc(100svh-8rem)] sm:w-[23rem] sm:rounded-3xl sm:shadow-[0_24px_64px_rgb(0_0_0/0.25)]"
         role="dialog"
         aria-modal="false"
         aria-label="Chat with Marco's assistant"
@@ -21,11 +21,11 @@
 
         <header class="flex items-center gap-3 border-b border-line px-4 py-3">
           <span class="relative shrink-0">
-            <img :src="avatar" alt="" class="h-10 w-10 rounded-full bg-surface object-cover object-top grayscale" />
-            <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-emerald-500"></span>
+            <img :src="avatar" alt="" class="h-10 w-10 rounded-full bg-surface object-cover object-top" />
+            <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-positive"></span>
           </span>
           <div class="min-w-0 flex-1 leading-tight">
-            <p class="truncate font-semibold">{{ name }}'s assistant</p>
+            <p class="truncate font-medium">{{ name }}'s assistant</p>
             <p class="truncate text-xs text-muted-foreground">Online · replies instantly</p>
           </div>
           <button
@@ -44,7 +44,7 @@
               <div
                 class="whitespace-pre-line px-3.5 py-2.5 text-[15px] leading-relaxed"
                 :class="msg.role === 'user'
-                  ? 'rounded-2xl rounded-br-md bg-foreground text-background'
+                  ? 'rounded-2xl rounded-br-md bg-primary text-on-primary'
                   : 'rounded-2xl rounded-bl-md bg-surface text-foreground'"
               >{{ msg.text }}</div>
               <div v-if="msg.links && msg.links.length" class="mt-2 flex flex-wrap gap-1.5">
@@ -54,7 +54,7 @@
                   :href="link.url"
                   :target="isExternal(link.url) ? '_blank' : undefined"
                   :rel="isExternal(link.url) ? 'noopener noreferrer' : undefined"
-                  class="inline-flex items-center gap-1 rounded-full border border-line bg-background px-3 py-1.5 text-xs font-semibold transition-colors hover:border-foreground"
+                  class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-surface"
                   @click="onLink(link.url)"
                 >
                   {{ link.label }}
@@ -76,7 +76,7 @@
             v-for="q in quickReplies"
             :key="q"
             type="button"
-            class="shrink-0 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
+            class="shrink-0 rounded-md border border-line px-3 py-1.5 text-sm text-secondary transition-colors hover:bg-surface hover:text-foreground disabled:opacity-50"
             :disabled="typing"
             @click="send(q)"
           >
@@ -91,13 +91,13 @@
               v-model="draft"
               type="text"
               enterkeyhint="send"
-              placeholder="Ask about services, projects, timelines…"
+              placeholder="Ask about experience, projects, skills…"
               aria-label="Type your question"
               class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
             />
             <button
               type="submit"
-              class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-foreground text-background transition-opacity hover:opacity-80 disabled:opacity-30"
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary transition-[filter] hover:brightness-110 disabled:opacity-30"
               :disabled="!draft.trim() || typing"
               aria-label="Send message"
             >
@@ -110,7 +110,7 @@
 
     <button
       type="button"
-      class="fixed bottom-4 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-foreground text-background shadow-[0_12px_32px_rgb(0_0_0/0.25)] transition-transform hover:scale-105 sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
+      class="fixed bottom-4 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-primary text-on-primary shadow-[0_10px_28px_-6px_rgb(var(--shadow)/0.45)] transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
       :class="open ? 'max-sm:hidden' : ''"
       :aria-label="open ? 'Close chat' : 'Chat with Marco\'s assistant'"
       :aria-expanded="open"
@@ -143,7 +143,7 @@ const props = defineProps({
 });
 
 const name = props.profile.preferredName || (props.profile.name || '').split(' ')[0] || 'Marco';
-const quickReplies = ['Services', 'Projects', 'Pricing', 'Timeline', 'Tech stack', 'Start a project'];
+const quickReplies = ['Experience', 'Projects', 'Tech stack', 'Credentials', 'Résumé', 'Contact'];
 
 const open = ref(false);
 const draft = ref('');
@@ -154,7 +154,7 @@ const input = ref(null);
 const messages = ref([
   {
     role: 'bot',
-    text: `Hi! I'm ${name}'s assistant. I can tell you what ${name} builds, show past projects, or help you start one. What are you working on?`,
+    text: `Hi, I'm ${name}'s assistant. Ask me about ${name}'s experience, projects, skills or credentials.`,
     links: []
   }
 ]);
@@ -162,7 +162,7 @@ const messages = ref([
 const emailAddress = () => props.email.replace(/^mailto:/, '');
 const isExternal = (url) => /^https?:/.test(url);
 const contactLinks = () => [
-  { label: 'Start a project', url: '#contact' },
+  { label: 'Contact', url: '#contact' },
   ...(props.email ? [{ label: 'Email', url: props.email }] : []),
   ...props.socialLinks.map((s) => ({ label: s.label, url: s.url }))
 ];
@@ -178,31 +178,24 @@ const buildReply = (raw) => {
   const has = matcher(q);
 
   if (/^(hi|hello|hey|yo|good (morning|afternoon|evening))\b[\s!.?]*$/.test(q)) {
-    return { text: `Hey! 👋 Are you planning a new website or app? I can walk you through what ${name} builds.` };
+    return { text: `Hello. Ask me about ${name}'s experience, projects, skills or credentials.` };
   }
 
   if (has('thank', 'thanks', 'thx', 'appreciate it')) {
     return { text: "You're welcome! Anything else you'd like to know?" };
   }
 
-  if (has('start a project', 'hire', 'hiring', 'contact', 'email', 'reach', 'get in touch', 'talk', 'call', 'meeting')) {
+  if (has('hire', 'hiring', 'interview', 'contact', 'email', 'reach', 'get in touch', 'talk', 'call', 'meeting')) {
     return {
-      text: `Great! Send ${name} a short note at ${emailAddress()} with what you need, who it's for and when you'd like to launch. You'll get a reply within 24 hours.`,
+      text: `Send ${name} a short note about the role at ${emailAddress()}. You'll get a reply within 24 hours.`,
       links: contactLinks()
     };
   }
 
-  if (has('price', 'pricing', 'cost', 'costs', 'rate', 'rates', 'budget', 'quote', 'how much', 'fee', 'fees')) {
+  if (has('available', 'availability', 'open to work', 'looking', 'start date', 'notice', 'salary', 'relocate', 'remote', 'full-time', 'full time')) {
     return {
-      text: `Every project is quoted on its scope, so there's no fixed price list. Tell ${name} what you need and you'll get a clear quote with your plan, in pesos or dollars.`,
-      links: [{ label: 'Start a project', url: '#contact' }]
-    };
-  }
-
-  if (has('timeline', 'how long', 'weeks', 'deadline', 'available', 'availability', 'when can', 'start date', 'free', 'capacity')) {
-    return {
-      text: `${name} is taking one new project now, so yours gets full attention. Timelines depend on scope; you'll get one with your plan after a short chat.`,
-      links: [{ label: 'Start a project', url: '#contact' }]
+      text: `${name} is open to full-time roles and is based in ${props.profile.location}. Reach out to talk about the role, start date and terms.`,
+      links: contactLinks().slice(0, 2)
     };
   }
 
@@ -216,10 +209,15 @@ const buildReply = (raw) => {
     };
   }
 
-  if (has('service', 'services', 'offer', 'build', 'make', 'help', 'website', 'web app', 'app', 'booking', 'store', 'shop', 'ecommerce', 'e-commerce', 'dashboard')) {
+  if (has('what do you do', 'role', 'roles', 'position', 'specialty', 'focus', 'front end', 'frontend', 'back end', 'backend', 'full stack', 'full-stack')) {
     return {
-      text: `${name} designs, builds and launches custom web apps for small businesses and startups:\n\n• Booking and management systems\n• Online stores\n• Admin dashboards and custom web apps\n\nOne developer from database to design, with clear updates every week.`,
-      links: [{ label: 'See work', url: '#work' }, { label: 'Start a project', url: '#contact' }]
+      text: `${name} is a full-stack developer:
+
+• Front ends in Vue and React with TypeScript
+• APIs and back ends in Laravel with MySQL
+• Native desktop apps in Swift and Tauri
+• AI-assisted development workflows and release automation at Qstrike`,
+      links: [{ label: 'See work', url: '#work' }, { label: 'See experience', url: '#experience' }]
     };
   }
 
@@ -236,8 +234,12 @@ const buildReply = (raw) => {
     return { text: `${name}'s tech stack:\n\n${lines.join('\n')}` };
   }
 
-  if (has('experience', 'job', 'jobs', 'career', 'company', 'employed', 'qstrike', 'background')) {
-    const lines = props.experience.map((e) => `• ${e.position}, ${e.company} (${e.duration})`);
+  if (has('experience', 'job', 'jobs', 'career', 'company', 'employed', 'qstrike', 'background', 'workflow', 'automation', 'automate', 'release', 'npm')) {
+    const lines = props.experience.map((e) => {
+      const head = `• ${e.position}, ${e.company} (${e.duration})`;
+      const notes = (e.highlights || []).map((h) => `  – ${h.title ? `${h.title}: ` : ''}${h.text}`);
+      return [head, ...notes].join('\n');
+    });
     return { text: `Work experience:\n\n${lines.join('\n')}`, links: [{ label: 'See experience', url: '#experience' }] };
   }
 
@@ -246,7 +248,7 @@ const buildReply = (raw) => {
     return { text: `Education:\n\n${lines.join('\n')}` };
   }
 
-  if (has('award', 'awards', 'achievement', 'achievements', 'cum laude', 'titanium')) {
+  if (has('award', 'awards', 'awardee', 'achievement', 'achievements', 'cum laude', 'titanium', 'exploration')) {
     const lines = props.awards.map((a) => `• ${a.title}, ${a.organization} (${a.year})`);
     return { text: `Awards:\n\n${lines.join('\n')}`, links: [{ label: 'See credentials', url: '#credentials' }] };
   }
@@ -262,7 +264,7 @@ const buildReply = (raw) => {
   }
 
   if (has('location', 'where', 'based', 'country', 'timezone', 'time zone', 'philippines', 'overseas', 'abroad')) {
-    return { text: `${name} is based in ${props.profile.location} and works with clients in the Philippines and worldwide.` };
+    return { text: `${name} is based in ${props.profile.location} and is open to full-time roles.` };
   }
 
   if (has('who', 'yourself', 'bio', 'about you', 'about marco', 'marco', 'jan')) {
@@ -270,7 +272,7 @@ const buildReply = (raw) => {
   }
 
   return {
-    text: `I'm not sure about that one. Try asking about services, projects, pricing or timelines, or reach ${name} directly.`,
+    text: `I'm not sure about that one. Try asking about experience, projects, skills or credentials, or reach ${name} directly.`,
     links: contactLinks().slice(0, 2)
   };
 };
